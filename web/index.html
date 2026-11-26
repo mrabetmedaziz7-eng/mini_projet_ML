@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classifieur de Sentiment Multi-source — E-commerce Customer Voice</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Mini-projet ML Appliqué — Architecture en cascade</p>
+        <h1>Classifieur de Sentiment Multi-source</h1>
+        <p class="subtitle">
+          Analyse unifiée des avis clients e-commerce (Texte, Image OCR et Audio ASR)
+        </p>
+      </div>
+      <nav class="doc-links" aria-label="Documentation API">
+        <a id="swagger-link" href="/docs" target="_blank" rel="noopener">Swagger (/docs)</a>
+        <a id="redoc-link" href="/redoc" target="_blank" rel="noopener">ReDoc (/redoc)</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="Modalité d'entrée">
+        <button type="button" class="tab active" data-mode="text" role="tab" aria-selected="true">
+          Texte
+        </button>
+        <button type="button" class="tab" data-mode="image" role="tab" aria-selected="false">
+          Image (OCR)
+        </button>
+        <button type="button" class="tab" data-mode="audio" role="tab" aria-selected="false">
+          Audio (ASR)
+        </button>
+      </div>
+
+      <div class="routing-bar">
+        <label class="toggle">
+          <input type="checkbox" id="auto-route" />
+          <span>Utiliser la détection automatique (<code>POST /predict</code>)</span>
+        </label>
+        <span class="endpoint-badge" id="endpoint-badge">POST /predict/text</span>
+      </div>
+
+      <form id="predict-form" novalidate>
+        <!-- Mode Texte -->
+        <div class="panel active" id="panel-text">
+          <label for="texte-input" class="field-label">Avis client (texte brut)</label>
+          <textarea
+            id="texte-input"
+            rows="4"
+            placeholder="Ex : Produit conforme à la description, livraison super rapide en 24h !"
+          ></textarea>
+          <div class="examples">
+            <span>Exemples rapides :</span>
+            <button type="button" class="chip" data-sample="Excellente qualité de fabrication, livraison ultra rapide !">Positif</button>
+            <button type="button" class="chip" data-sample="Article reçu cassé et personne ne répond au téléphone, inadmissible.">Négatif</button>
+            <button type="button" class="chip" data-sample="Colis livré ce matin en point relais, conforme à la commande.">Neutre</button>
+          </div>
+        </div>
+
+        <!-- Mode Image -->
+        <div class="panel" id="panel-image">
+          <label for="image-input" class="field-label">Capture d'écran ou ticket (PNG, JPG, WEBP, BMP, TIFF)</label>
+          <input type="file" id="image-input" accept=".png,.jpg,.jpeg,.bmp,.webp,.tiff,.tif,image/*" />
+          <div id="image-preview-wrap" class="preview hidden">
+            <img id="image-preview" alt="Aperçu de l'image importée" />
+          </div>
+        </div>
+
+        <!-- Mode Audio -->
+        <div class="panel" id="panel-audio">
+          <label for="audio-input" class="field-label">Message vocal client (WAV, MP3, OGG, FLAC, M4A)</label>
+          <input type="file" id="audio-input" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" />
+          <div id="audio-preview-wrap" class="preview hidden">
+            <audio id="audio-preview" controls></audio>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="primary-btn">Analyser le sentiment</button>
+          <span id="status-msg" class="status-msg" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="error-box" class="alert hidden" role="alert"></section>
+
+    <section id="result-card" class="card result-card hidden" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <span class="meta-label">Source détectée</span>
+          <strong id="res-source" class="source-pill">—</strong>
+        </div>
+        <div>
+          <span class="meta-label">Sentiment prédit</span>
+          <strong id="res-sentiment" class="sentiment-badge">—</strong>
+        </div>
+      </div>
+
+      <div class="confidence-block">
+        <div class="confidence-row">
+          <span>Indice de confiance</span>
+          <strong id="res-confidence">0 %</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="extracted-block">
+        <span class="meta-label">Texte extrait / analysé</span>
+        <p id="res-text" class="extracted-text"></p>
+      </div>
+
+      <details class="raw-json">
+        <summary>Réponse JSON brute</summary>
+        <pre id="res-json"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    if (typeof window.__appLoaded === "undefined") {
+      const s = document.createElement("script");
+      s.src = "app.js";
+      document.body.appendChild(s);
+    }
+  </script>
+</body>
+</html>
